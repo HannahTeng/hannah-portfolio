@@ -1,44 +1,28 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
+import { Rethink_Sans } from 'next/font/google'
 import './globals.css'
-import SmoothScroll from '@/components/providers/SmoothScroll'
-import CanvasTrail from '@/components/effects/CanvasTrail'
-import Preloader from '@/components/Preloader'
-import Nav from '@/components/Nav'
+
+const sans = Rethink_Sans({ subsets: ['latin'], variable: '--font', display: 'swap' })
+
+const title = 'Hannah Teng | Forward-deployed engineer'
+const description =
+  'Hannah (Zihan) Teng builds AI agents that people use every day at work, from Alzheimer’s research to warehouse operations. MS Data Science in Health, UCLA.'
 
 export const metadata: Metadata = {
-  title: 'Hannah Teng — Data Scientist & Builder',
-  description:
-    'Zihan (Hannah) Teng — MSc Data Science in Health at UCLA. Building data & AI products end to end, from clinical NL-query agents to the dashboards and interfaces that ship them.',
-  keywords: [
-    'Hannah Teng',
-    'Zihan Teng',
-    'Data Scientist',
-    'Health Data Science',
-    'Forward Deployed Engineer',
-    'Agentic AI',
-    'UCLA',
-    'Next.js',
-  ],
-  openGraph: {
-    title: 'Hannah Teng — Data Scientist & Builder',
-    description: 'Health Data Science · Agentic AI · Frontend that ships',
-    type: 'website',
-  },
+  metadataBase: new URL('https://hannahteng.com'),
+  title,
+  description,
+  alternates: { canonical: '/' },
+  openGraph: { title, description, type: 'website', url: '/', images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Hannah Teng' }] },
+  twitter: { card: 'summary_large_image' },
 }
+
+export const viewport: Viewport = { themeColor: '#bdd7f0', colorScheme: 'light' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      {/* `.grain` overlays animated film grain; `trail-host` toggled by CanvasTrail */}
-      <body className="grain">
-        {/* Effect B — the glowing ribbon is the cursor (flip enableCanvasTrail to disable) */}
-        <CanvasTrail enableCanvasTrail />
-        <Preloader />
-        <SmoothScroll>
-          <Nav />
-          {children}
-        </SmoothScroll>
-      </body>
+    <html lang="en" className={sans.variable}>
+      <body>{children}</body>
     </html>
   )
 }
