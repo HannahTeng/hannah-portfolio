@@ -1,5 +1,6 @@
-import Image from 'next/image'
 import ContactForm from '@/components/ContactForm'
+import Particles from '@/components/Particles'
+import Skills from '@/components/Skills'
 import { EnvelopeSimple, GithubLogo, LinkedinLogo, XLogo } from '@phosphor-icons/react/dist/ssr'
 import { certificates, roles, skills, type Skill } from '@/lib/content'
 
@@ -16,16 +17,13 @@ const social = [
   { name: 'Email', href: `mailto:${EMAIL}`, Icon: EnvelopeSimple },
 ]
 
-const external = { target: '_blank', rel: 'noopener noreferrer' }
+const picks = skills.map(({ id, name, line, img }) => ({ id, name, line, img, spin: img.replace('/objects/', '/spin/') }))
 
-function Thing({ s, sizes }: { s: Skill; sizes: string }) {
-  return <Image src={s.img} width={s.w} height={s.h} alt="" sizes={sizes} />
-}
+const external = { target: '_blank', rel: 'noopener noreferrer' }
 
 function SkillCopy({ s }: { s: Skill }) {
   return (
-    <div className="copy">
-      <h3>{s.name}</h3>
+    <>
       <p className="line">{s.line}</p>
       {s.examples.map((e) => (
         <div className="example" key={e.title}>
@@ -36,13 +34,11 @@ function SkillCopy({ s }: { s: Skill }) {
           </p>
         </div>
       ))}
-    </div>
+    </>
   )
 }
 
 export default function Home() {
-  const leads = skills.slice(0, 2)
-  const rest = skills.slice(2)
   return (
     <>
       <a className="skip" href="#skills">Skip to skills</a>
@@ -53,20 +49,8 @@ export default function Home() {
           <a href="#certificates">Certificates</a>
           <a href="#contact">Contact</a>
         </nav>
-        <h1>Hannah <span>Teng</span></h1>
-        <div className="stage">
-          <ul className="things" aria-label="Skills">
-            {skills.map((s, i) => (
-              <li key={s.id} className={`thing t${i}`}>
-                <a href={`#${s.id}`}>
-                  <Thing s={s} sizes="(max-width: 760px) 27vw, 14vw" />
-                  <span>{s.name}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <Image className="me" src="/hannah.webp" width={1144} height={1812} alt="Hannah Teng, smiling, in a black sleeveless dress" priority sizes="(max-width: 760px) 60vw, 32vw" />
-        </div>
+        <h1>Hannah Teng</h1>
+        <Particles items={picks} />
         <div className="intro">
           <p>I build AI agents, make sense of data, and help new products grow.</p>
           <div className="cta">
@@ -88,20 +72,7 @@ export default function Home() {
       <main>
         <section id="skills" className="projects">
           <h2>What I do</h2>
-          {leads.map((s, i) => (
-            <article className={i % 2 ? 'lead flip' : 'lead'} id={s.id} key={s.id}>
-              <div className="art"><Thing s={s} sizes="(max-width: 760px) 72vw, 42vw" /></div>
-              <SkillCopy s={s} />
-            </article>
-          ))}
-          <div className="rest">
-            {rest.map((s) => (
-              <article key={s.id} id={s.id}>
-                <div className="art"><Thing s={s} sizes="(max-width: 760px) 50vw, 20vw" /></div>
-                <SkillCopy s={s} />
-              </article>
-            ))}
-          </div>
+          <Skills items={picks.map((s, i) => ({ ...s, copy: <SkillCopy s={skills[i]} /> }))} />
         </section>
 
         <section id="work" className="work">
