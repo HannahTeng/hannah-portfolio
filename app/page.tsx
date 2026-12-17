@@ -136,7 +136,7 @@ export default function Home() {
         <section id="contact" className="contact">
           <div>
             <h2>What does your team still do by hand?</h2>
-            <p>I’m available part-time from January 2027 and full-time from June 2027.</p>
+            <p>I’m available part-time from January 2027 and <span>full-time</span> from June 2027.</p>
             <ul className="links">
               <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
               <li><a href={LINKEDIN} {...external}>LinkedIn</a></li>

@@ -2,6 +2,9 @@
 const GRID = 160 // dots per side of the object
 const HW = 312, HH = 250 // dots across and down each hand
 const TIP = [[293, 216], [18, 31]] // index fingertip in each hand image: left, right
+// Where the fingertips meet the object, as fractions of its box. Side by side on wide screens;
+// on upright ones the hands come from opposite corners, so both fit whole.
+const WIDE = [[.04, .44], [.96, .5]], TALL = [[.25, .11], [.75, .86]]
 const STREAM = 420
 const FRAMES = 64
 const TRAIL = 10
@@ -47,7 +50,7 @@ void main(){
   gl_PointSize = size;
 }`
 const FS = `#version 300 es
-precision mediump float; out vec4 c; void main(){ c = vec4(.933, .961, .984, 1.); }`
+precision mediump float; out vec4 c; void main(){ c = vec4(.973, .961, .933, 1.); }`
 
 type Zones = (host: DOMRect, width: number, dpr: number) => [text: number[], edge: number[]]
 type Options = { canvas: HTMLCanvasElement; slot: HTMLElement; spins: string[]; hands?: string[]; zones?: Zones; failed: () => void }
@@ -84,10 +87,14 @@ export function startDots({ canvas: el, slot, spins, hands: handSrc = [], zones,
   const sheets: (Promise<WebGLTexture | null> | undefined)[] = []
   const sheet = (i: number) => (sheets[i] ??= load(spins[i]))
 
-  let box = [0, 0, 1, 1], text = [0, 0, 0, 0], edge = [0, 0], dpr = 1
+  let box = [0, 0, 1, 1], text = [0, 0, 0, 0], edge = [0, 0], dpr = 1, reach = WIDE
   const measure = () => {
     const h = hero.getBoundingClientRect(), b = slot.getBoundingClientRect()
     dpr = 2 // also on 1x screens, where the downscale keeps small dots smooth
+    const tall = hands.length > 0 && matchMedia('(max-aspect-ratio: 1/1)').matches
+    reach = tall ? TALL : WIDE
+    // Both hands must span the screen exactly, so here the canvas density follows the layout.
+    if (tall && b.width) dpr = Math.max(2, Math.round((b.width * 2) / GRID)) * GRID / b.width
     el.width = Math.round(h.width * dpr); el.height = Math.round(h.height * dpr)
     gl.viewport(0, 0, el.width, el.height)
     // Whole device pixels per dot keep the grid even.
@@ -131,7 +138,7 @@ export function startDots({ canvas: el, slot, spins, hands: handSrc = [], zones,
     const dot = cell > 2 ? cell - 1 : cell
     // Fingertips sit either side of the object and drift a little, in whole dots.
     const sway = still ? 0 : Math.round(Math.sin(ms / 1900) * 2) * cell
-    const tips = [[box[0] + box[2] * .04, box[1] + box[3] * .44 + sway], [box[0] + box[2] * .96, box[1] + box[3] * .5 - sway]]
+    const tips = reach.map(([x, y], i) => [box[0] + box[2] * x, box[1] + box[3] * y + (i ? -sway : sway)])
     hands.forEach((h, i) => {
       gl.uniform4f(loc.face, tips[i][0] - TIP[i][0] * cell, tips[i][1] - TIP[i][1] * cell, HW * cell, HH * cell)
       pass(1, h, dot, HW * HH)

@@ -10,7 +10,7 @@ export default function Particles({ items }: { items: Item[] }) {
   const slot = useRef<HTMLDivElement>(null)
   const show = useRef<(i: number) => void>(() => {})
   const [active, setActive] = useState(0) // the object on show
-  const [open, setOpen] = useState(0) // the unfolded card, -1 when all are folded
+  const [open, setOpen] = useState(-1) // the unfolded card; -1 is all folded, as on arrival
   const [plain, setPlain] = useState(false)
 
   useEffect(() => {
