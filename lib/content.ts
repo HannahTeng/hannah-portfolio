@@ -69,6 +69,7 @@ export const skills: Skill[] = [
 ]
 
 export const certificates: { name: string; issuer: string; href?: string }[] = [
+  { name: 'Agentic AI, Professional', issuer: 'NVIDIA' },
   { name: 'Generative AI LLMs, Associate', issuer: 'NVIDIA', href: 'https://credential.nvidia.com/4deee344-168a-47eb-b51f-763b29adce5f' },
   { name: 'Certified Data Management Professional', issuer: 'DAMA' },
   { name: 'Google Data Analytics', issuer: 'Google', href: 'https://coursera.org/verify/professional-cert/ETHEFH5GQJWE' },
